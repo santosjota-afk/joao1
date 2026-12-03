@@ -40,7 +40,7 @@ KF.createGame = function(){
     G.players.push(p); return p;
   };
   G.setAxis = (pid, x, y) => { const p = byPid(pid); if (p) { p.inp.x = clamp(+x || 0, -1, 1); p.inp.y = clamp(+y || 0, -1, 1); } };
-  G.press = (pid, n) => { const p = byPid(pid); if (p && PRESS[n]) p.inp.p[n] = G.t; };
+  G.press = (pid, n) => { const p = byPid(pid); if (p && PRESS[n] === 1) p.inp.p[n] = G.t; };
   const take = (f, n) => { const t = f.inp.p[n]; if (t !== undefined && G.t - t < .19) { delete f.inp.p[n]; return true; } return false; };
 
   /* o: {players:[{pid,name}], carry:{score,ki}, mp:bool} */
