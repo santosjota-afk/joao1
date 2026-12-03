@@ -145,7 +145,7 @@ function storyScreen(si, carry){
     '<div class="row"><button class="btn big" data-act="fight">⚔ LUTAR!</button></div></div>', 'solid');
 }
 function showGameUI(online){
-  chantOn = false; chantT = 0; hide(); $('hud').classList.remove('hidden'); $('touch').classList.remove('hidden'); $('keybar').classList.remove('hidden'); $('bPause').textContent = online ? '✕' : '❚❚';
+  chantOn = ''; chantT = 0; hide(); $('hud').classList.remove('hidden'); $('touch').classList.remove('hidden'); $('keybar').classList.remove('hidden'); $('bPause').textContent = online ? '✕' : '❚❚';
   { const S = schoolOf(save.school); $('tbD').innerHTML = '<span>' + S.spMark + '</span><small>' + S.sp + '</small>'; $('hKiBar').querySelector('b').textContent = 'KI · ' + S.sp; $('kkQn').textContent = S.sp; }
   $('hName').textContent = KF.CLUBS[club].name.toUpperCase(); lastHud = {}; V.clearFx(); In.clear();
   try {
@@ -391,7 +391,7 @@ let goOn = false;
 function applyEv(ev){
   switch (ev[0]) {
     case 'sfx': au.sfx(ev[1]); break;
-    case 'music': { const mc = myClub(); if (/^(battle|boss)/.test(ev[1]) && KF.ANTHEMS[mc]) au.anthem(chantOn ? 'figc' : mc, chantOn ? 1 : .8); else au.music(ev[1]); break; }
+    case 'music': { const mc = myClub(); if (/^(battle|boss)/.test(ev[1]) && KF.ANTHEMS[mc]) au.anthem(chantOn || mc, chantOn ? 1 : .8); else au.music(ev[1]); break; }
     case 'jingle': au.jingle(ev[1]); break;
     case 'banner': UI.banner(ev[1], ev[2]); break;
     case 'go': UI.setGo(!!ev[1]); break;
@@ -409,13 +409,13 @@ UI.setGo = function(on){ if (goOn !== on) { goOn = on; $('goArrow').classList.to
 /* ---------- HUD ---------- */
 let lastHud = {};
 /* canto da torcida: toca quando o Figueirense está na frente no placar da partida */
-let chantOn = false, chantT = 0;
+let chantOn = '', chantT = 0;
 function chantCheck(pl){
   const tot = {}; for (const p of pl) if (p.cl) tot[p.cl] = (tot[p.cl] || 0) + (p.pts || 0);
   const ks = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
-  const want = ks.length > 1 && ks[0] === 'fig' && tot.fig > tot[ks[1]];
+  const want = (ks.length > 1 && tot[ks[0]] > tot[ks[1]] && KF.CHANTS[ks[0]]) || '';
   const t = performance.now();
-  if (want !== chantOn && t - chantT > 4000) { chantOn = want; chantT = t; const mc = myClub(); if (want) au.anthem('figc', 1); else if (KF.ANTHEMS[mc]) au.anthem(mc, .8); }
+  if (want !== chantOn && t - chantT > 4000) { chantOn = want; chantT = t; const mc = myClub(); if (want) au.anthem(want, 1); else if (KF.ANTHEMS[mc]) au.anthem(mc, .8); }
 }
 const setT = (id, v) => { if (lastHud[id] !== v) { lastHud[id] = v; $(id).textContent = v; } };
 function hud(S, pl, score){
