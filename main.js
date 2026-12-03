@@ -145,7 +145,7 @@ function storyScreen(si, carry){
     '<div class="row"><button class="btn big" data-act="fight">⚔ LUTAR!</button></div></div>', 'solid');
 }
 function showGameUI(online){
-  hide(); $('hud').classList.remove('hidden'); $('touch').classList.remove('hidden'); $('keybar').classList.remove('hidden'); $('bPause').textContent = online ? '✕' : '❚❚';
+  chantOn = false; chantT = 0; hide(); $('hud').classList.remove('hidden'); $('touch').classList.remove('hidden'); $('keybar').classList.remove('hidden'); $('bPause').textContent = online ? '✕' : '❚❚';
   { const S = schoolOf(save.school); $('tbD').innerHTML = '<span>' + S.spMark + '</span><small>' + S.sp + '</small>'; $('hKiBar').querySelector('b').textContent = 'KI · ' + S.sp; $('kkQn').textContent = S.sp; }
   $('hName').textContent = KF.CLUBS[club].name.toUpperCase(); lastHud = {}; V.clearFx(); In.clear();
   try {
@@ -391,7 +391,7 @@ let goOn = false;
 function applyEv(ev){
   switch (ev[0]) {
     case 'sfx': au.sfx(ev[1]); break;
-    case 'music': { const mc = myClub(); if (/^(battle|boss)/.test(ev[1]) && KF.ANTHEMS[mc]) au.anthem(mc, .8); else au.music(ev[1]); break; }
+    case 'music': { const mc = myClub(); if (/^(battle|boss)/.test(ev[1]) && KF.ANTHEMS[mc]) au.anthem(chantOn ? 'figc' : mc, chantOn ? 1 : .8); else au.music(ev[1]); break; }
     case 'jingle': au.jingle(ev[1]); break;
     case 'banner': UI.banner(ev[1], ev[2]); break;
     case 'go': UI.setGo(!!ev[1]); break;
@@ -408,6 +408,15 @@ UI.setGo = function(on){ if (goOn !== on) { goOn = on; $('goArrow').classList.to
 
 /* ---------- HUD ---------- */
 let lastHud = {};
+/* canto da torcida: toca quando o Figueirense está na frente no placar da partida */
+let chantOn = false, chantT = 0;
+function chantCheck(pl){
+  const tot = {}; for (const p of pl) if (p.cl) tot[p.cl] = (tot[p.cl] || 0) + (p.pts || 0);
+  const ks = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
+  const want = ks.length > 1 && ks[0] === 'fig' && tot.fig > tot[ks[1]];
+  const t = performance.now();
+  if (want !== chantOn && t - chantT > 4000) { chantOn = want; chantT = t; const mc = myClub(); if (want) au.anthem('figc', 1); else if (KF.ANTHEMS[mc]) au.anthem(mc, .8); }
+}
 const setT = (id, v) => { if (lastHud[id] !== v) { lastHud[id] = v; $(id).textContent = v; } };
 function hud(S, pl, score){
   const me = pl.find(p => p.pid === S.me) || pl[0]; if (!me) return;
@@ -421,6 +430,7 @@ function hud(S, pl, score){
   const bb = $('bossbar'), bv = boss ? Math.round(boss.hp / boss.max * 100) : -1;
   if (lastHud.boss !== bv) { lastHud.boss = bv; bb.classList.toggle('hidden', !boss); if (boss) $('hBoss').style.width = bv + '%'; }
   if (S.online) {
+    chantCheck(pl);
     if (!$('hWp')) { const d = document.createElement('div'); d.id = 'hWp'; $('hud').appendChild(d); }
     { const we = $('hWp'), k = me.wp ? me.wp + me.wt : ''; if (lastHud.wp !== k) { lastHud.wp = k; const NM = {katana: '🗡 KATANA', nunchaku: '🥢 NUNCHAKU', bo: '🏑 BÔ', shuriken: '✦ SHURIKEN'}; we.textContent = k ? NM[me.wp] + ' · ' + me.wt + 's' : ''; we.style.display = k ? 'block' : 'none'; } }
     if (!$('hPing')) { const d = document.createElement('div'); d.id = 'hPing'; $('hud').appendChild(d); }
